@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Proveedores</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        #searchBar {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #333;
+            color: white;
+        }
+        tr:hover {
+            background: #f0f0f0;
+            cursor: pointer;
+        }
+        .actions a {
+            margin-right: 8px;
+            text-decoration: none;
+            padding: 6px 10px;
+            background: #007bff;
+            color: white;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .actions a:hover {
+            opacity: 0.8;
+        }
+        #detailsBox {
+            margin-top: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+        }
+        #detailsBox h2 {
+            margin-top: 0;
+        }
+        .portfolio-item {
+            margin-left: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Agenda de Proveedores</h1>
+
+<input type="text" id="searchBar" placeholder="Buscar por nombre o empresa...">
+
+<table id="contactsTable">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Empresa</th>
+            <th>Teléfono</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<div id="detailsBox" style="display:none;">
+    <h2>Detalles del contacto</h2>
+    <p><strong>Nombre:</strong> <span id="dNombre"></span></p>
+    <p><strong>Empresa:</strong> <span id="dEmpresa"></span></p>
+    <p><strong>Teléfono:</strong> <span id="dTelefono"></span></p>
+    <p><strong>Cargo:</strong> <span id="dCargo"></span></p>
+    <p><strong>Giro:</strong> <span id="dGiro"></span></p>
+    <p><strong>Comentarios:</strong> <span id="dComentarios"></span></p>
+    <div id="dPortafolioBox"></div>
+</div>
+
+<script>
+const contacts = [
+    {
+        id: 1,
+        nombre: "Alejandro Maldonado",
+        empresa: "AllSteel",
+        telefono: "4611527798",
+        cargo: "Ingeniero",
+        giro: "Grabado láser y Maquinados",
+        comentarios: "",
+        portafolio: []
+    },
+    {
+        id: 2,
+        nombre: "Fernando Rivera",
+        empresa: "Afiqsa",
+        telefono: "4428764848",
+        cargo: "Jefe",
+        giro: "Afilado de navajas circulares",
+        comentarios: "",
+        portafolio: []
+    },
+    {
+        id: 3,
+        nombre: "Salvador Rodriguez",
+        empresa: "Afiqsa",
+        telefono: "4423433992",
+        cargo: "Ingeniero",
+        giro: "Afilado de navajas circulares",
+        comentarios: "",
+        portafolio: []
+    }
+];
+
+function renderContacts(list) {
+    const tbody = document.querySelector("#contactsTable tbody");
+    tbody.innerHTML = "";
+
+    list.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.onclick = () => showDetails(c);
+
+        const saludo = encodeURIComponent("Hola, buen día, me pongo en contacto desde la agenda de proveedores.");
+
+        tr.innerHTML = `
+            <td>${c.nombre}</td>
+            <td>${c.empresa}</td>
+            <td>${c.telefono}</td>
+            <td class="actions">
+                <a href="tel:${c.telefono}">Llamar</a>
+                <a href="https://wa.me/${c.telefono}?text=${saludo}" target="_blank">WhatsApp</a>
+                <a href="sms:${c.telefono}?body=${saludo}">Mensaje</a>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function filterContacts(text) {
+    text = text.toLowerCase();
+    const filtered = contacts.filter(c =>
+        c.nombre.toLowerCase().includes(text) ||
+        c.empresa.toLowerCase().includes(text)
+    );
+    renderContacts(filtered);
+}
+
+document.getElementById("searchBar").addEventListener("input", e => {
+    filterContacts(e.target.value);
+});
+
+function showDetails(c) {
+    document.getElementById("detailsBox").style.display = "block";
+    document.getElementById("dNombre").textContent = c.nombre;
+    document.getElementById("dEmpresa").textContent = c.empresa;
+    document.getElementById("dTelefono").textContent = c.telefono;
+    document.getElementById("dCargo").textContent = c.cargo || "N/A";
+    document.getElementById("dGiro").textContent = c.giro || "N/A";
+    document.getElementById("dComentarios").textContent = c.comentarios || "N/A";
+
+    const portafolioDiv = document.getElementById("dPortafolioBox");
+    portafolioDiv.innerHTML = "<strong>Portafolio:</strong><br>";
+
+    if (!c.portafolio || c.portafolio.length === 0) {
+        portafolioDiv.innerHTML += "<em>Sin portafolios registrados</em>";
+    } else {
+        c.portafolio.forEach(p => {
+            const link = document.createElement("a");
+            link.href = p.url;
+            link.target = "_blank";
+            link.textContent = "• " + p.titulo;
+            link.className = "portfolio-item";
+            portafolioDiv.appendChild(link);
+            portafolioDiv.appendChild(document.createElement("br"));
+        });
+    }
+}
+
+renderContacts(contacts);
+</script>
+
+</body>
+</html>
